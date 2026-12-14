@@ -53,12 +53,18 @@ MAX_CHARS = 1000
 
 
 def check_length(text):
-    """Fail fast if *text* falls outside the brief's length gate."""
+    """Fail fast if *text* falls outside the brief's length gate.
+
+    Also asserts the seven-line structure (identity line plus the six
+    required blocks) so an accidental edit that drops a block fails
+    loudly before anything is written.
+    """
     size = len(text.encode("utf-8"))
     if not MIN_CHARS <= size <= MAX_CHARS:
         raise SystemExit(
             f"entry is {size} UTF-8 chars, outside the {MIN_CHARS}-{MAX_CHARS} gate"
         )
+    assert len(text.splitlines()) == 7, "entry must keep 7 lines (identity + 6 blocks)"
     return size
 
 
