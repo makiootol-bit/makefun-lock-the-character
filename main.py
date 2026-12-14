@@ -46,11 +46,29 @@ BLOCKS = [
 
 FORMULA = "\n".join([CHARACTER, *BLOCKS])
 
+# Brief gate: the entry must be 1-1,000 UTF-8 characters.
+MIN_CHARS = 1
+MAX_CHARS = 1000
+
+
+def check_length(text):
+    """Fail fast if the entry falls outside the 1-1,000 character gate."""
+    count = len(text.encode("utf-8"))
+    if not MIN_CHARS <= count <= MAX_CHARS:
+        raise SystemExit(
+            "entry is %d UTF-8 chars, outside gate %d-%d" % (count, MIN_CHARS, MAX_CHARS)
+        )
+    return count
+
+
+def output_candidates():
+    """Entry paths in priority order: sandbox /output, then local ./output."""
+    return ["/output/entry.txt", os.path.join(os.getcwd(), "output", "entry.txt")]
+
 
 def write_entry(text):
     """Write text to the first writable entry path; return that path."""
-    candidates = ["/output/entry.txt", os.path.join(os.getcwd(), "output", "entry.txt")]
-    for path in candidates:
+    for path in output_candidates():
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -62,6 +80,7 @@ def write_entry(text):
 
 
 def main():
+    check_length(FORMULA)
     print(write_entry(FORMULA))
 
 
